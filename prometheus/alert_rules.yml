@@ -1,0 +1,29 @@
+groups:
+  - name: guestbook
+    rules:
+      - alert: HighRequestRate
+        expr: >
+          sum(rate(http_requests_total{path!~"/metrics|/health|/ready|/alerts/webhook"}[30s])) > 20
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Высокая нагрузка на гостевую книгу (> 20 запросов/с)"
+
+      - alert: HighErrorRate
+        expr: >
+          sum(rate(http_requests_total{status=~"5.."}[1m]))
+          / sum(rate(http_requests_total[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Более 5% запросов завершаются ошибкой 5xx"
+
+      - alert: ServiceDown
+        expr: up{job="guestbook"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus не может опросить guestbook"
